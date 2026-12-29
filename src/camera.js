@@ -19,10 +19,8 @@ export function follow(camera, canvas, allowed) {
     ideal = new T.Vector3(),
     focus = new T.Vector3(),
     from = new T.Vector3()
-  let dragging = null,
-    lastX = 0,
-    lastY = 0,
-    dist = 5.35,
+  const pointers = new Map()
+  let dist = 5.35,
     headroom = 12
   const rig = {
     yaw: Math.PI / 2,
@@ -31,7 +29,7 @@ export function follow(camera, canvas, allowed) {
     freeLook: 0,
     chase(dt, angle) {
       this.freeLook = Math.max(0, this.freeLook - dt)
-      if (dragging !== null || this.freeLook) return
+      if (pointers.size || this.freeLook) return
       const d = Math.PI - angle - this.yaw
       this.yaw += Math.atan2(Math.sin(d), Math.cos(d)) * (1 - Math.exp(-dt * 8))
     },
@@ -146,29 +144,36 @@ export function follow(camera, canvas, allowed) {
     },
   }
   canvas.addEventListener('pointerdown', (e) => {
-    if (allowed() && dragging === null) {
-      dragging = e.pointerId
-      lastX = e.clientX
-      lastY = e.clientY
-      canvas.setPointerCapture(e.pointerId)
-    }
+    if (!allowed() || pointers.size >= (e.pointerType === 'touch' ? 2 : 1)) return
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY })
+    canvas.setPointerCapture(e.pointerId)
   })
   const release = (e) => {
-    if (dragging === e.pointerId) dragging = null
+    pointers.delete(e.pointerId)
   }
   canvas.addEventListener('lostpointercapture', release)
   canvas.addEventListener('pointerup', release)
   canvas.addEventListener('pointercancel', release)
-  window.addEventListener('blur', () => {
-    dragging = null
-  })
+  window.addEventListener('blur', () => pointers.clear())
+  window.addEventListener('orientationchange', () => pointers.clear())
+  document.addEventListener('visibilitychange', () => pointers.clear())
+  function separation() {
+    const [a, b] = pointers.values()
+    return Math.max(16, Math.hypot(a.x - b.x, a.y - b.y))
+  }
   canvas.addEventListener('pointermove', (e) => {
-    if (e.pointerId !== dragging) return
-    const dx = e.clientX - lastX,
-      dy = e.clientY - lastY
-    lastX = e.clientX
-    lastY = e.clientY
+    const point = pointers.get(e.pointerId)
+    if (!point) return
+    const before = pointers.size === 2 ? separation() : 0
+    const dx = e.clientX - point.x,
+      dy = e.clientY - point.y
+    point.x = e.clientX
+    point.y = e.clientY
     if (!allowed()) return
+    if (before) {
+      rig.zoom = clamp((rig.zoom * before) / separation(), 3.25, 8.25)
+      return
+    }
     // Positive yaw looks right. Positive pitch raises the camera and looks down.
     rig.freeLook = 1.24
     rig.yaw += dx * 0.005

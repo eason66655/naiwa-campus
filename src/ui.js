@@ -44,6 +44,7 @@ export function interfaceUI(g) {
  <button id="prompt" class="glass" hidden></button><div id="toast" class="glass"></div>
  </div><div id="overlay"></div><div id="veil"></div>`
   const pad = (g.touch = touchControls(g, $('play')))
+  if (!document.fullscreenEnabled) $('fullscreen').hidden = true
   const walkHints = $('controls').innerHTML
   const rideHints =
     [
@@ -99,6 +100,7 @@ export function interfaceUI(g) {
       }, 270)
     },
     card(mode, cap, title, body = '', actions = [], wide = false) {
+      if (pad.active) body = body.replaceAll('按 E', '点互动提示')
       g.keys.clear()
       pad.reset()
       g.audio.motor(0)
@@ -149,7 +151,9 @@ export function interfaceUI(g) {
         'help',
         '漫游指南',
         '带奶娃去上学',
-        '<p>按住鼠标左键拖动视角，滚轮调整远近。WASD 移动，Shift 奔跑，空格跳跃。靠近人物、门口或标记时按 E 互动。室内转身走到出口按 E 返回。<br><br>北门旁按 E 骑上九号。W 前进，S 减速倒车，A / D 转向，Shift 加速，空格刹车，E 下车。停在门口或同学身边时可按 F 上车。地图上的橙色 9 标记停车处。<br><br>M 查看全校路线，B 打开手册。选择导航地点后，按 G 切换路面箭头。点选地点可以导航，盖章后可以快速前往。点天气和日落按钮切换晴雨和时段，Esc 暂停。<br><br>触屏时用左下摇杆移动，推到底奔跑，拖动画面转向。点提示互动，点小地图导航。盖章和取件进度保存在此浏览器。</p>',
+        pad.active
+          ? '<p><b>走路和视角</b><br>左下摇杆推得越远，奶娃跑得越快。右手拖动画面转向，双指张开放大，合拢拉远。点右下角跳跃。<br><br><b>骑车和探索</b><br>在北门点骑车提示，摇杆前推加速、后拉倒车、左右转向。按住刹车减速，点下车返回步行。靠近门口或同学，点提示就能互动。<br><br><b>校园导航</b><br>点左上角小地图选目的地。橙色 9 是停车处。右上角可查看手册、切换天气或暂停调整画质。盖章进度保存在当前浏览器。</p>'
+          : '<p>按住鼠标左键拖动视角，滚轮调整远近。WASD 移动，Shift 奔跑，空格跳跃。靠近人物、门口或标记时按 E 互动。室内转身走到出口按 E 返回。<br><br>北门旁按 E 骑上九号。W 前进，S 减速倒车，A / D 转向，Shift 加速，空格刹车，E 下车。停在门口或同学身边时可按 F 上车。地图上的橙色 9 标记停车处。<br><br>M 查看全校路线，B 打开手册。选择导航地点后，按 G 切换路面箭头。点选地点可以导航，盖章后可以快速前往。点天气和日落按钮切换晴雨和时段，Esc 暂停。<br><br>触屏时用左下摇杆移动，推到底奔跑，拖动画面转向。点提示互动，点小地图导航。盖章和取件进度保存在此浏览器。</p>',
         [['知道了', () => {}]],
       )
     },

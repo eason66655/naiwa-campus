@@ -54,6 +54,12 @@ function makeSky() {
   return new T.Mesh(new T.SphereGeometry(455, 32, 24), material)
 }
 export function createWorld() {
+  const mobile = matchMedia('(pointer: coarse)').matches
+  let low = mobile
+  try {
+    const saved = localStorage.getItem('naiwa.quality')
+    if (saved) low = saved === 'low'
+  } catch {}
   const renderer = new T.WebGLRenderer({
     canvas: document.querySelector('#world'),
     antialias: true,
@@ -63,10 +69,16 @@ export function createWorld() {
   renderer.shadowMap.type = T.PCFSoftShadowMap
   const scene = new T.Scene(),
     camera = new T.PerspectiveCamera(63, 1, 0.065, 490)
-  const climate = { rain: false, low: false, evening: false }
+  const climate = { rain: false, low, evening: false }
   function resize() {
-    const limit = matchMedia('(pointer: coarse)').matches ? 1.24 : 1.6
-    renderer.setPixelRatio(climate.low ? 0.86 : Math.min(devicePixelRatio, limit))
+    const limit = mobile
+      ? climate.low
+        ? Math.min(1.12, Math.sqrt(780000 / Math.max(1, innerWidth * innerHeight)))
+        : 1.36
+      : climate.low
+        ? 0.86
+        : 1.6
+    renderer.setPixelRatio(Math.min(devicePixelRatio, limit))
     renderer.setSize(innerWidth, innerHeight)
     camera.aspect = innerWidth / innerHeight
     camera.fov = 63 + Math.min(13, Math.max(0, (1 - camera.aspect) * 24))
@@ -80,7 +92,8 @@ export function createWorld() {
     sun = new T.DirectionalLight(0xffedd5, 2.15),
     hemi = new T.HemisphereLight(0xe1f2ff, 0xffdecb, 1.91)
   sun.castShadow = true
-  sun.shadow.mapSize.set(2048, 2048)
+  const shadowSize = mobile ? 1024 : 2048
+  sun.shadow.mapSize.set(shadowSize, shadowSize)
   Object.assign(sun.shadow.camera, { left: -24, right: 24, bottom: -24, top: 24, near: 0.5, far: 114 })
   sun.shadow.camera.updateProjectionMatrix()
   sun.shadow.bias = -0.00024

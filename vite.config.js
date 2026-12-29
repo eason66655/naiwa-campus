@@ -40,7 +40,21 @@ const localBackup = {
 }
 
 export default defineConfig({
-  plugins: [localBackup],
+  plugins: [
+    localBackup,
+    {
+      name: 'github-pages-files',
+      apply: 'build',
+      async generateBundle() {
+        this.emitFile({ type: 'asset', fileName: '.nojekyll', source: '' })
+        this.emitFile({
+          type: 'asset',
+          fileName: 'THREE-LICENSE.txt',
+          source: await readFile('node_modules/three/LICENSE'),
+        })
+      },
+    },
+  ],
   base: './',
   server: { host: '127.0.0.1', port: 5176 },
   build: { chunkSizeWarningLimit: 750, assetsInlineLimit: 0, cssCodeSplit: false },

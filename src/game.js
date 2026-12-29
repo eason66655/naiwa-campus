@@ -120,6 +120,9 @@ export async function createGame(audio) {
     },
     quality() {
       w.climate.low = !w.climate.low
+      try {
+        localStorage.setItem('naiwa.quality', w.climate.low ? 'low' : 'high')
+      } catch {}
       w.resize()
     },
     mount,

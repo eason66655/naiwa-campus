@@ -2,9 +2,13 @@
 
 从广东机电职业技术学院北校区的北门出发，控制奶娃步行或骑车探索校园，进教室、去饭堂、参观宿舍，收集八枚校园印章。这是基于 Three.js 和 Vite 制作的非官方校园游戏，地图经过游戏化调整。
 
-**[下载单文件游戏](https://github.com/eason66655/naiwa-campus/raw/refs/heads/main/play/naiwa.html)** · [操作说明](#立即游玩) · [本地开发](#本地开发) · [测试记录](TESTS.md)
+**[▶ 直接在线玩](https://eason66655.github.io/naiwa-campus/)** · [下载单文件游戏](https://github.com/eason66655/naiwa-campus/raw/refs/heads/main/play/naiwa.html) · [操作说明](#立即游玩) · [本地开发](#本地开发) · [测试记录](TESTS.md)
 
-下载后用支持 WebGL 2 的 Chrome 或 Edge 打开 `naiwa.html`，无需安装依赖。按 **WASD** 移动，拖动鼠标转向，按 **E** 互动或骑车，按 **M** 打开地图。
+手机可扫码打开，加载后直接从北门广场出发。左下摇杆控制走跑，拖动画面转向，双指缩放。点击「骑上九号电动车」即可上车。建议横屏游玩。
+
+[<img src="screenshots/play-qr.png" width="152" alt="扫码在线玩奶娃校园漫游记">](https://eason66655.github.io/naiwa-campus/)
+
+电脑可直接在线玩，也可下载后用支持 WebGL 2 的 Chrome 或 Edge 打开 `naiwa.html`。按 **WASD** 移动，拖动鼠标转向，按 **E** 互动或骑车，按 **M** 打开地图。
 
 ![北门实机画面](screenshots/gate.jpg)
 
@@ -205,6 +209,8 @@
 ![校园地图实机画面](screenshots/map.jpg)
 
 ## 本地开发
+
+在线版从 `gh-pages` 分支的根目录发布。更新时运行 `npm run build`，将 `dist/` 中的全部文件（含 `.nojekyll`）按原目录结构提交到该分支。只更新 `main` 不会改变线上版本。发布后可运行 `node tools/webplay.js` 检查手机和电脑入口，或在命令后加预览网址进行本地检查。测试默认使用 Chrome。
 
 使用 Node.js 22.12 或更高的兼容版本及 npm。Windows PowerShell 也可使用 `npm.cmd`。
 

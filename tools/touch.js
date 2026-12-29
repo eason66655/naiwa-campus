@@ -46,6 +46,15 @@ export async function touchTour(browser, url, snapshot = async () => {}) {
     await t.setViewportSize({ width: 844, height: 392 })
     await t.waitForFunction(() => game.w.camera.aspect > 2)
     await snapshot(t, 'touchWide')
+    const finger = { x: 324, y: 174, id: 1 },
+      other = { x: 508, y: 174, id: 2 }
+    const zoom = await t.evaluate(() => game.cam.zoom)
+    await dispatch('Start', finger, other)
+    await dispatch('Move', finger, { ...other, x: 599 })
+    await t.waitForFunction((z) => game.cam.zoom < z - 0.5, zoom)
+    await dispatch('Move', finger, other)
+    await dispatch('End')
+    await t.waitForFunction((z) => Math.abs(game.cam.zoom - z) < 0.01, zoom)
     const origin = await t.evaluate(() => [game.p.pos.x, game.p.pos.z, game.cam.yaw])
     const start = await point('#stick', 1),
       push = { ...start, y: start.y - 46 }

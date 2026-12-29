@@ -82,6 +82,9 @@ export function touchControls(g, hud) {
     stick.classList.remove('pressed')
   }
   const input = {
+    get active() {
+      return active
+    },
     x: 0,
     y: 0,
     fast: false,
@@ -101,5 +104,7 @@ export function touchControls(g, hud) {
   }
   input.refresh()
   window.addEventListener('blur', input.reset)
+  window.addEventListener('orientationchange', input.reset)
+  document.addEventListener('visibilitychange', input.reset)
   return input
 }

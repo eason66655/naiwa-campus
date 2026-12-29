@@ -29,8 +29,14 @@ async function run() {
     requestAnimationFrame(frame)
   }
   frame(last)
+  document.getElementById('boot')?.remove()
+  if (g.touch.active) g.ui.toast('左手推摇杆 · 右手滑动转向 · 双指缩放', 4200)
 }
 run().catch((e) => {
   console.error(e)
-  document.getElementById('hud').textContent = '启动失败，请使用支持 WebGL 2 的浏览器并检查本地资源。' + e.message
+  window.showStartupError(
+    /webgl/i.test(e.message)
+      ? '当前设备未能启动 3D 画面，请用支持 WebGL 2 的浏览器打开。'
+      : '游戏未能启动，请检查网络后重新加载。',
+  )
 })
